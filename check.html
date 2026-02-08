@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учителски панел - Проверка на тестове</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 5px solid #2196f3;
+        }
+        
+        .decoder {
+            background: #f5f5f5;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .decoder h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+        
+        .decode-btn {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: transform 0.2s;
+        }
+        
+        .decode-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .result {
+            background: #e8f5e9;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 25px;
+            display: none;
+        }
+        
+        .result h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: white;
+            margin: 8px 0;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .result-item strong {
+            color: #1e3c72;
+        }
+        
+        .code-format {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 2px solid #ffc107;
+        }
+        
+        .code-format h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .code-example {
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .instructions h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ul {
+            margin-left: 25px;
+        }
+        
+        .instructions li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        
+        .warning {
+            background: #ffebee;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 5px solid #f44336;
+            margin-top: 20px;
+        }
+        
+        .warning strong {
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👨‍🏫 Учителски панел за проверка</h1>
+        
+        <div class="info-box">
+            <h2 style="margin-bottom: 15px;">📊 Информация за теста</h2>
+            <p><strong>Тема:</strong> Квадратни уравнения</p>
+            <p><strong>Общо задачи:</strong> 10</p>
+            <p><strong>Максимални точки:</strong> 100</p>
+        </div>
+        
+        <div class="code-format">
+            <h3>🔐 Формат на кода</h3>
+            <div class="code-example">XXX-YY-[ИМЕ]</div>
+            <p style="margin-top: 10px;"><strong>XXX</strong> = Финален резултат (000-100)</p>
+            <p><strong>YY</strong> = Брой верни отговори (00-10)</p>
+            <p><strong>[ИМЕ]</strong> = Кодирано име на ученика</p>
+        </div>
+        
+        <div class="decoder">
+            <h2>🔍 Декодиране на код</h2>
+            
+            <div class="input-group">
+                <label for="studentCode">Въведете кода на ученика:</label>
+                <input type="text" id="studentCode" placeholder="XXX-YY-[ИМЕ]" oninput="extractNameFromCode()">
+            </div>
+            
+            <div class="input-group">
+                <label for="studentNameCheck">Име на ученика (автоматично):</label>
+                <input type="text" id="studentNameCheck" placeholder="Извлича се от кода..." readonly style="background: #f5f5f5;">
+            </div>
+            
+            <button class="decode-btn" onclick="decodeResult()">Декодирай резултата</button>
+            
+            <div class="result" id="result"></div>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 Инструкции за използване</h3>
+            <ul>
+                <li><strong>Стъпка 1:</strong> Попитайте ученика за кода, който е получил след предаване на теста</li>
+                <li><strong>Стъпка 2:</strong> Въведете кода в полето (формат: XXX-YY-[ИМЕ])</li>
+                <li><strong>Стъпка 3:</strong> Системата автоматично ще извлече името на ученика от кода</li>
+                <li><strong>Стъпка 4:</strong> Натиснете "Декодирай резултата"</li>
+                <li><strong>Стъпка 5:</strong> Вижте резултата и оценката</li>
+            </ul>
+        </div>
+        
+        <div class="instructions" style="margin-top: 30px;">
+            <h3>📈 Система за оценяване</h3>
+            <p><strong>Разпределение на точките:</strong></p>
+            <ul>
+                <li>Задача 1 (Коефициенти): 10 точки</li>
+                <li>Задача 2 (Непълно уравнение): 10 точки</li>
+                <li>Задача 3 (Дискриминанта): 10 точки</li>
+                <li>Задачи 4-6 (Брой корени): по 10 точки (30 общо)</li>
+                <li>Задача 7 (Решаване с два корена): 15 точки</li>
+                <li>Задача 8 (Решаване с един корен): 10 точки</li>
+                <li>Задача 9 (Решаване без корени): 5 точки</li>
+                <li>Задача 10 (Коефициенти неподредено): 10 точки</li>
+            </ul>
+            
+            <p style="margin-top: 15px;"><strong>Общо: 100 точки</strong></p>
+        </div>
+    </div>
+
+    <script>
+        function extractNameFromCode() {
+            const code = document.getElementById('studentCode').value.trim();
+            const nameField = document.getElementById('studentNameCheck');
+            
+            if (!code) {
+                nameField.value = '';
+                return;
+            }
+            
+            // Формат: XXX-YY-[ИМЕ в base64]
+            const parts = code.split('-');
+            if (parts.length >= 3) {
+                try {
+                    // Третата част и всичко след нея е името
+                    const nameEncoded = parts.slice(2).join('-');
+                    const name = decodeURIComponent(atob(nameEncoded));
+                    nameField.value = name;
+                } catch (e) {
+                    nameField.value = '[Невалиден код]';
+                }
+            } else {
+                nameField.value = '';
+            }
+        }
+        
+        function decodeResult() {
+            const code = document.getElementById('studentCode').value.trim();
+            const name = document.getElementById('studentNameCheck').value.trim();
+            
+            if (!code) {
+                alert('Моля, въведете код!');
+                return;
+            }
+            
+            // Формат: XXX-YY-[ИМЕ]
+            const parts = code.split('-');
+            
+            if (parts.length < 3) {
+                alert('Невалиден формат на код! Форматът трябва да е: XXX-YY-[ИМЕ]');
+                return;
+            }
+            
+            const finalScore = parseInt(parts[0]);
+            const correctAnswers = parseInt(parts[1]);
+            
+            if (isNaN(finalScore) || isNaN(correctAnswers)) {
+                alert('Невалиден код! Точките и верните отговори трябва да са числа.');
+                return;
+            }
+            
+            if (!name || name === '[Невалиден код]') {
+                alert('Не може да се извлече името от кода!');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('result');
+            
+            // Определяне на оценката
+            let grade = '';
+            if (finalScore >= 90) grade = 'Отличен 6';
+            else if (finalScore >= 75) grade = 'Много добър 5';
+            else if (finalScore >= 60) grade = 'Добър 4';
+            else if (finalScore >= 45) grade = 'Среден 3';
+            else if (finalScore >= 30) grade = 'Слаб 2';
+            else grade = 'Слаб 2';
+            
+            resultDiv.innerHTML = `
+                <h3>✅ Резултат декодиран успешно!</h3>
+                
+                <div class="result-item">
+                    <span>Ученик:</span>
+                    <strong>${name}</strong>
+                </div>
+                
+                <div class="result-item">
+                    <span>Верни отговори:</span>
+                    <strong>${correctAnswers} / 10</strong>
+                </div>
+                
+                <div class="result-item" style="background: #e3f2fd; font-size: 18px;">
+                    <span><strong>ОБЩО ТОЧКИ:</strong></span>
+                    <strong style="color: #1e3c72; font-size: 24px;">${finalScore} / 100</strong>
+                </div>
+                
+                <div class="result-item" style="background: #c8e6c9; font-size: 18px;">
+                    <span><strong>ОЦЕНКА:</strong></span>
+                    <strong style="color: #2e7d32; font-size: 24px;">${grade}</strong>
+                </div>
+                
+                <p style="margin-top: 15px; font-size: 14px; color: #666;">
+                    <strong>Забележка:</strong> Всеки ученик получава различни задачи, генерирани автоматично.
+                </p>
+            `;
+            
+            resultDiv.style.background = '#e8f5e9';
+            resultDiv.style.display = 'block';
+        }
+        
+        // Enter key support
+        document.getElementById('studentCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') decodeResult();
+        });
+    </script>
+</body>
+</html>

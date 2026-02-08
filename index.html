@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Квадратни уравнения</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+            z-index: 0;
+        }
+        
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 25px;
+            box-shadow: 
+                0 25px 70px rgba(0,0,0,0.3),
+                inset 0 2px 0 rgba(255,255,255,0.9),
+                0 0 0 1px rgba(255,255,255,0.3);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            transform: perspective(1000px);
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            font-size: 38px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+        
+        .timer {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #764ba2 0%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 10px rgba(118,75,162,0.3);
+        }
+        
+        .question {
+            background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 18px;
+            border-left: 5px solid #667eea;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.1),
+                inset 0 1px 0 rgba(255,255,255,0.8);
+            transform: translateZ(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .question:hover {
+            transform: translateZ(15px) translateY(-2px);
+            box-shadow: 
+                0 15px 40px rgba(0,0,0,0.15),
+                inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+        
+        .question.locked {
+            display: none;
+        }
+        
+        .question.unlocked {
+            animation: slideIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .equation {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            margin: 15px 0;
+            text-align: center;
+            box-shadow: 
+                0 8px 20px rgba(102, 126, 234, 0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.1),
+                inset 0 2px 0 rgba(255,255,255,0.2);
+            transform: translateZ(5px);
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            font-size: 17px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 
+                inset 0 2px 4px rgba(0,0,0,0.05),
+                0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 50px;
+            font-size: 20px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: block;
+            margin: 40px auto;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 10px 25px rgba(102, 126, 234, 0.4),
+                inset 0 -3px 0 rgba(0,0,0,0.2),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 15px 35px rgba(102, 126, 234, 0.5),
+                inset 0 -3px 0 rgba(0,0,0,0.2),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        /* Математическа клавиатура - МНОГО МАЛКА */
+        .math-keyboard {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 200px;
+            background: rgba(255, 255, 255, 0.98);
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            box-shadow: 
+                0 15px 40px rgba(0,0,0,0.3),
+                inset 0 2px 0 rgba(255,255,255,0.8),
+                0 0 0 1px rgba(102,126,234,0.2);
+            padding: 10px;
+            z-index: 1000;
+            display: none;
+            backdrop-filter: blur(15px);
+            transform: perspective(500px) rotateX(5deg);
+        }
+        
+        .math-keyboard.active {
+            display: block;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: perspective(500px) rotateX(10deg) scale(0.7) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: perspective(500px) rotateX(5deg) scale(1) translateY(0);
+            }
+        }
+        
+        .keyboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #eee;
+            cursor: move;
+        }
+        
+        .keyboard-header h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        
+        .close-keyboard {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(244,67,54,0.3);
+        }
+        
+        .current-input-display {
+            background: linear-gradient(145deg, #f5f5f5 0%, #e8e8e8 100%);
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            min-height: 30px;
+            border: 2px solid #ddd;
+            word-break: break-all;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .keyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        
+        .key-btn {
+            background: linear-gradient(145deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 
+                0 3px 8px rgba(102,126,234,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.2),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+            min-height: 32px;
+        }
+        
+        .key-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 5px 12px rgba(102,126,234,0.4),
+                inset 0 -2px 0 rgba(0,0,0,0.2),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        
+        .key-btn:active {
+            transform: translateY(0);
+            box-shadow: 
+                0 2px 4px rgba(102,126,234,0.3),
+                inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .key-btn.number {
+            background: linear-gradient(145deg, #42a5f5 0%, #1976d2 100%);
+        }
+        
+        .key-btn.operator {
+            background: linear-gradient(145deg, #66bb6a 0%, #43a047 100%);
+        }
+        
+        .key-btn.special {
+            background: linear-gradient(145deg, #ffa726 0%, #f57c00 100%);
+            font-size: 11px;
+        }
+        
+        .key-btn.fraction {
+            background: linear-gradient(145deg, #9c27b0 0%, #7b1fa2 100%);
+        }
+        
+        .keyboard-toggle-btn {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 
+                0 8px 20px rgba(102,126,234,0.4),
+                inset 0 -3px 0 rgba(0,0,0,0.2),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+            z-index: 999;
+            transition: all 0.3s ease;
+            display: none;
+        }
+        
+        .keyboard-toggle-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 12px 28px rgba(102,126,234,0.5),
+                inset 0 -3px 0 rgba(0,0,0,0.2),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+        }
+        
+        .keyboard-toggle-btn.show {
+            display: block;
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes bounceIn {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) scale(1);
+            }
+            40% {
+                transform: translateY(-15px) scale(1.1);
+            }
+            60% {
+                transform: translateY(-7px) scale(1.05);
+            }
+        }
+        
+        .progress-indicator {
+            background: linear-gradient(145deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 
+                0 5px 15px rgba(0,0,0,0.1),
+                inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(145deg, #e0e0e0 0%, #d0d0d0 100%);
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 12px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 0 2px 8px rgba(102,126,234,0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .math-keyboard {
+                width: 180px;
+                right: 10px;
+                bottom: 10px;
+            }
+            
+            .keyboard-toggle-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 22px;
+                right: 10px;
+                bottom: 10px;
+            }
+        }
+        
+        code {
+            background: linear-gradient(145deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(102,126,234,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📐 Тест: Квадратни уравнения</h1>
+        <div class="timer" id="timer">Време: 00:00</div>
+        
+        <div class="progress-indicator">
+            <strong>Прогрес:</strong> <span id="progressText">0 / 10 задачи</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%">0%</div>
+            </div>
+        </div>
+        
+        <div style="background: linear-gradient(145deg, #e8f5e9 0%, #c8e6c9 100%); padding: 20px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <h3 style="color: #2e7d32; margin-bottom: 12px;">📚 Как да използвам калкулатора?</h3>
+            <div style="background: white; padding: 15px; border-radius: 10px; margin-top: 10px;">
+                <p style="margin-bottom: 10px;"><strong>🔢 За дробни числа:</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                    <li>Натиснете бутона <strong>"Дроб (a/b)"</strong> - добавя се <code>(/ )</code></li>
+                    <li>Въведете числител и знаменател: <code>(3/4)</code></li>
+                    <li>Натиснете <strong>"="</strong> за да получите десетична стойност: <strong>0.75</strong></li>
+                    <li>Примери: <code>(1/2)</code> → 0.5, <code>(5/2)</code> → 2.5, <code>(7/4)</code> → 1.75</li>
+                </ul>
+                
+                <p style="margin-bottom: 10px;"><strong>√ За квадратни корени:</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                    <li>Натиснете бутона <strong>"√"</strong> и въведете число: <code>√16</code></li>
+                    <li>Натиснете <strong>"="</strong> за да изчислите: <strong>4</strong></li>
+                    <li>За корен от израз: <code>√(25)</code> или <code>√(16+9)</code></li>
+                    <li>За умножение с корен: <code>2√3</code> → 3.464</li>
+                    <li>Примери: <code>√4</code> → 2, <code>√9</code> → 3, <code>√2</code> → 1.414</li>
+                </ul>
+                
+                <p style="margin-bottom: 10px;"><strong>🎯 Комбинирани изрази:</strong></p>
+                <ul style="margin-left: 20px; line-height: 1.8;">
+                    <li><code>(1/2) + √4</code> → въведете и натиснете <strong>"="</strong> → получавате 2.5</li>
+                    <li><code>√16 / 2</code> → 2</li>
+                    <li><code>-3 + √9</code> → 0</li>
+                    <li><code>(3/2) * √4</code> → 3</li>
+                </ul>
+            </div>
+            <p style="margin-top: 12px; font-size: 13px; color: #2e7d32;">
+                💡 <strong>Съвет:</strong> Можете да използвате и физическата клавиатура на компютъра/телефона!
+            </p>
+        </div>
+        
+        <div class="student-info" style="background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%); padding: 18px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <label for="studentName"><strong>Име на ученик:</strong></label>
+            <input type="text" id="studentName" placeholder="Въведете вашето име" required style="width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ddd; border-radius: 10px; margin-top: 8px;">
+            <button type="button" id="startTestBtn" onclick="startTest()" style="width: 100%; margin-top: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px; border: none; border-radius: 10px; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 15px rgba(102,126,234,0.4); transition: all 0.3s ease;">
+                🚀 Започни теста
+            </button>
+        </div>
+        
+        <div style="background: linear-gradient(145deg, #e1f5fe 0%, #b3e5fc 100%); padding: 20px; border-radius: 15px; margin-bottom: 25px; border-left: 5px solid #0288d1; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <h3 style="color: #01579b; margin-bottom: 12px; font-size: 18px;">🧮 Как да използвате математическата клавиатура:</h3>
+            <ul style="margin-left: 20px; color: #01579b; line-height: 1.8;">
+                <li><strong>Квадратен корен:</strong> Натиснете <kbd style="background: #667eea; color: white; padding: 2px 8px; border-radius: 4px;">√</kbd>, след това числото: <code>√16</code> или <code>√(25)</code></li>
+                <li><strong>Дроби:</strong> Натиснете <kbd style="background: #9c27b0; color: white; padding: 2px 8px; border-radius: 4px;">a/b</kbd> или напишете: <code>(3/2)</code>, <code>(5/4)</code></li>
+                <li><strong>Изчисляване:</strong> Натиснете <kbd style="background: #9c27b0; color: white; padding: 2px 8px; border-radius: 4px;">=</kbd> за да изчислите израза</li>
+                <li><strong>Примери:</strong> 
+                    <br><code>√4</code> → 2
+                    <br><code>(3/2)</code> → 1.5
+                    <br><code>-√5</code> → -2.236
+                    <br><code>1+√3</code> → 2.732
+                </li>
+                <li><strong>Важно:</strong> Може да пишете директно от клавиатурата или да използвате екранната! 📱💻</li>
+            </ul>
+        </div>
+        
+        <form id="testForm" style="display: none;">
+            <div id="questions"></div>
+            <button type="submit" class="submit-btn" id="finalSubmitBtn" style="display: none; margin-top: 30px;">🚀 Предай теста за финализиране</button>
+        </form>
+        
+        <div class="results" id="results"></div>
+    </div>
+    
+    <!-- Плаващ бутон за клавиатура -->
+    <button class="keyboard-toggle-btn" id="keyboardToggle" onclick="toggleMathKeyboard()">⌨️</button>
+    
+    <!-- Компактна математическа клавиатура -->
+    <div class="math-keyboard" id="mathKeyboard">
+        <div class="keyboard-header">
+            <h3>🧮 Калкулатор</h3>
+            <button class="close-keyboard" onclick="closeMathKeyboard()">✕</button>
+        </div>
+        <div class="current-input-display" id="currentInputDisplay">Кликни поле</div>
+        <div class="keyboard-grid">
+            <button class="key-btn number" onclick="insertValue('7')">7</button>
+            <button class="key-btn number" onclick="insertValue('8')">8</button>
+            <button class="key-btn number" onclick="insertValue('9')">9</button>
+            <button class="key-btn special" onclick="deleteChar()">←</button>
+            
+            <button class="key-btn number" onclick="insertValue('4')">4</button>
+            <button class="key-btn number" onclick="insertValue('5')">5</button>
+            <button class="key-btn number" onclick="insertValue('6')">6</button>
+            <button class="key-btn operator" onclick="insertValue('+')">+</button>
+            
+            <button class="key-btn number" onclick="insertValue('1')">1</button>
+            <button class="key-btn number" onclick="insertValue('2')">2</button>
+            <button class="key-btn number" onclick="insertValue('3')">3</button>
+            <button class="key-btn operator" onclick="insertValue('-')">−</button>
+            
+            <button class="key-btn number" onclick="insertValue('0')">0</button>
+            <button class="key-btn number" onclick="insertValue('.')">.</button>
+            <button class="key-btn operator" onclick="insertValue('*')">×</button>
+            <button class="key-btn operator" onclick="insertValue('/')">÷</button>
+            
+            <button class="key-btn special" onclick="insertValue('√')">√</button>
+            <button class="key-btn operator" onclick="insertValue('(');">(</button>
+            <button class="key-btn operator" onclick="insertValue(')')">)</button>
+            <button class="key-btn special" onclick="clearInput()">C</button>
+            
+            <button class="key-btn fraction" onclick="insertFraction()" style="grid-column: span 2;">Дроб (a/b)</button>
+            <button class="key-btn fraction" onclick="calculateExpression()" style="grid-column: span 2; font-size: 16px; font-weight: 700;">=</button>
+        </div>
+        <div style="margin-top: 8px; padding: 8px; background: #f0f0f0; border-radius: 6px; font-size: 11px; color: #666;">
+            <strong>Примери:</strong><br>
+            √16 → 4 | (3/4) → 0.75 | 2√3 → 3.464 | √(16+9) → 5
+        </div>
+    </div>
+
+    <script>
+        let startTime = null;
+        let timerInterval = null;
+        let currentInput = null;
+        let completedQuestions = 0;
+        let questions = [];
+        let testStarted = false;
+        
+        // Функция за стартиране на теста
+        function startTest() {
+            const studentName = document.getElementById('studentName').value.trim();
+            
+            if (!studentName) {
+                alert('⚠️ Моля, въведете вашето име преди да започнете теста!');
+                document.getElementById('studentName').focus();
+                return;
+            }
+            
+            if (studentName.length < 2) {
+                alert('⚠️ Моля, въведете валидно име (поне 2 символа)!');
+                document.getElementById('studentName').focus();
+                return;
+            }
+            
+            // Скриване на бутона за старт
+            document.getElementById('startTestBtn').style.display = 'none';
+            document.getElementById('studentName').disabled = true;
+            document.getElementById('studentName').style.background = '#f5f5f5';
+            
+            // Показване на формата
+            document.getElementById('testForm').style.display = 'block';
+            
+            // Стартиране на таймера
+            startTime = Date.now();
+            testStarted = true;
+            startTimer();
+            
+            // Показване на нотификация
+            showNotification('✅ Тестът е стартиран! Успех!');
+            
+            // Scroll до първата задача
+            setTimeout(() => {
+                document.querySelector('.question').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 500);
+        }
+        
+        // Стартиране на таймера
+        function startTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            timerInterval = setInterval(() => {
+                if (!startTime) return;
+                
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('timer').textContent = 
+                    `Време: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        // Показване на бутон при фокус
+        document.addEventListener('focusin', function(e) {
+            if (e.target.matches('input[type="text"]')) {
+                document.getElementById('keyboardToggle').classList.add('show');
+                currentInput = e.target;
+            }
+        });
+        
+        // КЛАВИАТУРНИ ФУНКЦИИ
+        function toggleMathKeyboard() {
+            const keyboard = document.getElementById('mathKeyboard');
+            keyboard.classList.toggle('active');
+        }
+        
+        function openMathKeyboard(input) {
+            currentInput = input;
+            document.getElementById('mathKeyboard').classList.add('active');
+            document.getElementById('keyboardToggle').classList.add('show');
+            updateCurrentInputDisplay();
+        }
+        
+        function closeMathKeyboard() {
+            document.getElementById('mathKeyboard').classList.remove('active');
+            updateCurrentInputDisplay();
+        }
+        
+        function updateCurrentInputDisplay() {
+            const display = document.getElementById('currentInputDisplay');
+            if (currentInput) {
+                display.textContent = currentInput.value || '0';
+            } else {
+                display.textContent = 'Кликни поле';
+            }
+        }
+        
+        function insertValue(value) {
+            if (!currentInput) {
+                alert('Моля, изберете поле!');
+                return;
+            }
+            currentInput.value += value;
+            updateCurrentInputDisplay();
+        }
+        
+        function deleteChar() {
+            if (!currentInput) return;
+            currentInput.value = currentInput.value.slice(0, -1);
+            updateCurrentInputDisplay();
+        }
+        
+        function clearInput() {
+            if (!currentInput) return;
+            currentInput.value = '';
+            updateCurrentInputDisplay();
+        }
+        
+        // НОВИ ФУНКЦИИ ЗА ДРОБИ И КОРЕНИ
+        function insertFraction() {
+            if (!currentInput) {
+                alert('Моля, изберете поле!');
+                return;
+            }
+            // Вмъква шаблон за дроб с курсора в средата
+            const currentVal = currentInput.value;
+            currentInput.value = currentVal + '(/)';
+            updateCurrentInputDisplay();
+        }
+        
+        function insertSqrt() {
+            if (!currentInput) {
+                alert('Моля, изберете поле!');
+                return;
+            }
+            currentInput.value += '√';
+            updateCurrentInputDisplay();
+        }
+        
+        function calculateExpression() {
+            if (!currentInput || !currentInput.value) return;
+            
+            try {
+                let expr = currentInput.value;
+                
+                // Заменя √ с Math.sqrt - по-добра обработка
+                // √16 -> Math.sqrt(16)
+                // √(25) -> Math.sqrt(25)
+                // 2√3 -> 2*Math.sqrt(3)
+                
+                // Обработка на √(израз)
+                expr = expr.replace(/√\(([^)]+)\)/g, 'Math.sqrt($1)');
+                
+                // Обработка на √число
+                expr = expr.replace(/√(\d+\.?\d*)/g, 'Math.sqrt($1)');
+                
+                // Обработка на число√число (напр. 2√3)
+                expr = expr.replace(/(\d+)√(\d+)/g, '$1*Math.sqrt($2)');
+                expr = expr.replace(/(\d+)√\(([^)]+)\)/g, '$1*Math.sqrt($2)');
+                
+                // Обработка на дроби (а/б) остава като деление
+                // (3/4) остава (3/4) което е валиден JavaScript
+                
+                // Добавяне на умножение където липсва
+                // 2(3) -> 2*(3)
+                expr = expr.replace(/(\d)\(/g, '$1*(');
+                
+                // Изчислява израза
+                const result = eval(expr);
+                
+                // Форматира резултата
+                if (Number.isFinite(result)) {
+                    // Закръгляне до 6 знака след десетичната точка
+                    let rounded = Math.round(result * 1000000) / 1000000;
+                    
+                    // Премахва ненужни нули
+                    rounded = parseFloat(rounded.toFixed(6));
+                    
+                    currentInput.value = String(rounded);
+                } else {
+                    currentInput.value = 'Грешка';
+                }
+                
+                updateCurrentInputDisplay();
+            } catch (e) {
+                alert('Невалиден израз! Проверете синтаксиса.');
+                console.error('Грешка при изчисление:', e);
+            }
+        }
+        
+        // Специална функция за въвеждане на дробно число в стандартен формат
+        function simplifyToDecimal() {
+            if (!currentInput || !currentInput.value) return;
+            
+            try {
+                const expr = currentInput.value;
+                
+                // Проверка дали има дроб във формат (a/b)
+                const fractionMatch = expr.match(/\((\d+\.?\d*)\/(\d+\.?\d*)\)/);
+                
+                if (fractionMatch) {
+                    const numerator = parseFloat(fractionMatch[1]);
+                    const denominator = parseFloat(fractionMatch[2]);
+                    
+                    if (denominator !== 0) {
+                        const result = numerator / denominator;
+                        const rounded = Math.round(result * 1000000) / 1000000;
+                        currentInput.value = String(rounded);
+                        updateCurrentInputDisplay();
+                    } else {
+                        alert('Знаменателят не може да е 0!');
+                    }
+                } else {
+                    // Ако няма дроб, изчислява като нормален израз
+                    calculateExpression();
+                }
+            } catch (e) {
+                alert('Грешка при изчисление на дроб!');
+            }
+        }
+        
+        // Поддръжка на физическа клавиатура
+        document.addEventListener('input', function(e) {
+            if (e.target.matches('input[type="text"]')) {
+                currentInput = e.target;
+                if (document.getElementById('mathKeyboard').classList.contains('active')) {
+                    updateCurrentInputDisplay();
+                }
+            }
+        });
+        
+        // Показване на бутон за клавиатура при фокус
+        document.addEventListener('focusin', function(e) {
+            if (e.target.matches('input[type="text"]')) {
+                document.getElementById('keyboardToggle').classList.add('show');
+            }
+        });
+        
+        // Функция за превключване на "няма решение"
+        function toggleNoSolution(qIndex) {
+            const checkbox = document.getElementById(`q${qIndex}_no_solution`);
+            const x1Input = document.getElementById(`q${qIndex}_x1`);
+            const x2Input = document.getElementById(`q${qIndex}_x2`);
+            
+            if (checkbox.checked) {
+                // Деактивира полетата за корени
+                x1Input.disabled = true;
+                x1Input.value = '';
+                x2Input.disabled = true;
+                x2Input.value = '';
+                x1Input.style.background = '#f5f5f5';
+                x2Input.style.background = '#f5f5f5';
+                x1Input.style.opacity = '0.6';
+                x2Input.style.opacity = '0.6';
+            } else {
+                // Активира полетата
+                x1Input.disabled = false;
+                x2Input.disabled = false;
+                x1Input.style.background = 'white';
+                x2Input.style.background = 'white';
+                x1Input.style.opacity = '1';
+                x2Input.style.opacity = '1';
+            }
+        }
+        
+        // ГЕНЕРИРАНЕ НА ЗАДАЧИ
+        function random(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+        
+        function generateRandomEquation(standard = true) {
+            let a = random(-5, 5);
+            while (a === 0) a = random(-5, 5);
+            let b = random(-10, 10);
+            let c = random(-10, 10);
+            return { a, b, c, standard };
+        }
+        
+        function generateIncompleteEquation() {
+            const type = random(1, 2);
+            let a = random(1, 5);
+            
+            if (type === 1) {
+                let c = random(-10, 10);
+                while (c === 0) c = random(-10, 10);
+                return { a, b: 0, c, standard: true };
+            } else {
+                let b = random(-10, 10);
+                while (b === 0) b = random(-10, 10);
+                return { a, b, c: 0, standard: true };
+            }
+        }
+        
+        function generateEquationWithDiscriminant(type) {
+            let a, b, c;
+            
+            if (type === 'positive') {
+                a = random(1, 3);
+                b = random(-6, 6);
+                c = random(-5, 5);
+                let D = b * b - 4 * a * c;
+                let attempts = 0;
+                while (D <= 0 && attempts < 50) {
+                    b = random(-8, 8);
+                    c = random(-8, 8);
+                    D = b * b - 4 * a * c;
+                    attempts++;
+                }
+            } else if (type === 'zero') {
+                a = random(1, 4);
+                let k = random(-5, 5);
+                while (k === 0) k = random(-5, 5);
+                b = 2 * a * k;
+                c = a * k * k;
+            } else {
+                a = random(1, 4);
+                b = random(-4, 4);
+                c = random(5, 15);
+                let D = b * b - 4 * a * c;
+                let attempts = 0;
+                while (D >= 0 && attempts < 50) {
+                    b = random(-3, 3);
+                    c = random(8, 20);
+                    D = b * b - 4 * a * c;
+                    attempts++;
+                }
+            }
+            
+            return { a, b, c, standard: true };
+        }
+        
+        function generateUnorderedEquation() {
+            let a = random(-4, 4);
+            while (a === 0) a = random(-4, 4);
+            let b = random(-8, 8);
+            let c = random(-8, 8);
+            return { a, b, c, standard: false };
+        }
+        
+        function formatEquation(eq) {
+            const { a, b, c, standard } = eq;
+            
+            if (!standard) {
+                const terms = [];
+                if (c !== 0) terms.push(c > 0 ? `${c}` : `${c}`);
+                if (b !== 0) terms.push(b === 1 ? 'x' : b === -1 ? '-x' : `${b}x`);
+                if (a !== 0) terms.push(a === 1 ? 'x²' : a === -1 ? '-x²' : `${a}x²`);
+                return terms.join(' + ').replace(/\+ -/g, '- ') + ' = 0';
+            }
+            
+            let equation = '';
+            if (a === 1) equation = 'x²';
+            else if (a === -1) equation = '-x²';
+            else equation = `${a}x²`;
+            
+            if (b !== 0) {
+                if (b > 0) equation += ' + ';
+                else equation += ' - ';
+                const absB = Math.abs(b);
+                if (absB === 1) equation += 'x';
+                else equation += `${absB}x`;
+            }
+            
+            if (c !== 0) {
+                if (c > 0) equation += ' + ';
+                else equation += ' - ';
+                equation += Math.abs(c);
+            }
+            
+            return equation + ' = 0';
+        }
+        
+        function calculateDiscriminant(eq) {
+            return eq.b * eq.b - 4 * eq.a * eq.c;
+        }
+        
+        // Проверка дали дискриминантата е верна (включително съкратени формули)
+        function isDiscriminantCorrect(userD, equation) {
+            const correctD = calculateDiscriminant(equation);
+            const { a, b, c } = equation;
+            
+            // 1. Стандартна дискриминанта
+            if (Math.abs(userD - correctD) < 0.01) {
+                return { isCorrect: true, message: `D=${correctD}` };
+            }
+            
+            // 2. Съкратена формула D' = (b/2)² - ac (когато b е четно)
+            if (b % 2 === 0) {
+                const bPrime = b / 2;
+                const dPrime = bPrime * bPrime - a * c;
+                if (Math.abs(userD - dPrime) < 0.01) {
+                    return { 
+                        isCorrect: true, 
+                        message: `D=${correctD} или D'=${dPrime} (съкратена формула с b'=${bPrime})`
+                    };
+                }
+            }
+            
+            // 3. Уравнение разделено на константа k
+            // Ако са разделили на k: (a/k)x² + (b/k)x + (c/k) = 0
+            // Новата дискриминанта е D_new = (b/k)² - 4(a/k)(c/k) = D/k²
+            for (let k = 2; k <= 10; k++) {
+                const modifiedD = correctD / (k * k);
+                if (Math.abs(userD - modifiedD) < 0.01) {
+                    return { 
+                        isCorrect: true, 
+                        message: `D=${correctD} или D=${modifiedD.toFixed(2)} (след деление на ${k})`
+                    };
+                }
+            }
+            
+            // 4. Уравнение умножено по константа k
+            // Ако са умножили на k: (ka)x² + (kb)x + (kc) = 0
+            // Новата дискриминанта е D_new = (kb)² - 4(ka)(kc) = k²(b² - 4ac) = k²D
+            for (let k = 2; k <= 10; k++) {
+                const modifiedD = correctD * (k * k);
+                if (Math.abs(userD - modifiedD) < 0.01) {
+                    return { 
+                        isCorrect: true, 
+                        message: `D=${correctD} или D=${modifiedD} (след умножение на ${k})`
+                    };
+                }
+            }
+            
+            return { isCorrect: false, message: `D=${correctD}` };
+        }
+        
+        function solveEquation(eq) {
+            const D = calculateDiscriminant(eq);
+            if (D < 0) return [];
+            if (D === 0) return [-eq.b / (2 * eq.a)];
+            const x1 = (-eq.b + Math.sqrt(D)) / (2 * eq.a);
+            const x2 = (-eq.b - Math.sqrt(D)) / (2 * eq.a);
+            return [x1, x2].sort((a, b) => a - b);
+        }
+        
+        function generateQuestions() {
+            return [
+                { type: 'coefficients', equation: generateRandomEquation(false), points: 10 },
+                { type: 'incomplete', equation: generateIncompleteEquation(), points: 10 },
+                { type: 'discriminant', equation: generateRandomEquation(true), points: 10 },
+                { type: 'roots_count', equation: generateEquationWithDiscriminant('positive'), points: 10 },
+                { type: 'roots_count', equation: generateEquationWithDiscriminant('zero'), points: 10 },
+                { type: 'roots_count', equation: generateEquationWithDiscriminant('negative'), points: 10 },
+                { type: 'solve', equation: generateEquationWithDiscriminant('positive'), points: 15 },
+                { type: 'solve', equation: generateEquationWithDiscriminant('zero'), points: 10 },
+                { type: 'solve', equation: generateEquationWithDiscriminant('negative'), points: 5 },
+                { type: 'coefficients', equation: generateUnorderedEquation(), points: 10 }
+            ];
+        }
+        
+        // ГЕНЕРИРАНЕ НА HTML
+        questions = generateQuestions();
+        const questionsDiv = document.getElementById('questions');
+        
+        questions.forEach((q, index) => {
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question' + (index > 0 ? ' locked' : '');
+            questionDiv.setAttribute('data-question', index);
+            
+            let html = `<h3 style="color: #667eea; font-size: 20px; margin-bottom: 15px;">Задача ${index + 1} <span style="color: #764ba2;">(${q.points} точки)</span></h3>`;
+            html += `<div class="equation">${formatEquation(q.equation)}</div>`;
+            
+            if (q.type === 'coefficients') {
+                html += `
+                    <div class="input-group">
+                        <label>Коефициент a:</label>
+                        <input type="text"  name="q${index}_a" onfocus="openMathKeyboard(this)" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Коефициент b:</label>
+                        <input type="text"  name="q${index}_b" onfocus="openMathKeyboard(this)" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Коефициент c:</label>
+                        <input type="text"  name="q${index}_c" onfocus="openMathKeyboard(this)" required>
+                    </div>
+                `;
+            } else if (q.type === 'incomplete' || q.type === 'solve') {
+                html += `<p><strong>Решете уравнението:</strong></p>`;
+                html += `
+                    <div class="input-group">
+                        <label>x₁ (по-малък корен или единствен):</label>
+                        <input type="text"  name="q${index}_x1" id="q${index}_x1" onfocus="openMathKeyboard(this)" placeholder="Напр: (1+√5)/2">
+                    </div>
+                    <div class="input-group">
+                        <label>x₂ (по-голям корен, ако има):</label>
+                        <input type="text"  name="q${index}_x2" id="q${index}_x2" onfocus="openMathKeyboard(this)" placeholder="Напр: (1-√5)/2">
+                    </div>
+                    <div class="input-group" style="margin-top: 15px; background: linear-gradient(145deg, #ffebee 0%, #ffcdd2 100%); padding: 12px; border-radius: 10px; border: 2px dashed #f44336;">
+                        <label style="display: flex; align-items: center; cursor: pointer; user-select: none; margin: 0;">
+                            <input type="checkbox" name="q${index}_no_solution" id="q${index}_no_solution" onchange="toggleNoSolution(${index})" style="width: auto; margin-right: 10px; cursor: pointer; transform: scale(1.4);">
+                            <span style="font-weight: 700; color: #d32f2f; font-size: 15px;">⚠️ Уравнението няма реални корени</span>
+                        </label>
+                    </div>
+                `;
+            } else if (q.type === 'discriminant') {
+                html += `
+                    <div class="input-group">
+                        <label>Изчислете дискриминантата (D):</label>
+                        <input type="text"  name="q${index}_d" onfocus="openMathKeyboard(this)" required>
+                    </div>
+                `;
+            } else if (q.type === 'roots_count') {
+                html += `
+                    <div class="input-group">
+                        <label>Брой корени (0, 1 или 2):</label>
+                        <input type="text"  name="q${index}_count" onfocus="openMathKeyboard(this)" required>
+                    </div>
+                `;
+            }
+            
+            questionDiv.innerHTML = html;
+            
+            // Добавяме бутон "Предай задача" за всяка задача
+            const submitBtn = document.createElement('button');
+            submitBtn.type = 'button';
+            submitBtn.className = 'submit-question-btn';
+            submitBtn.textContent = '📝 Предай задача ' + (index + 1);
+            submitBtn.style.cssText = `
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 14px 30px;
+                border: none;
+                border-radius: 10px;
+                cursor: pointer;
+                margin-top: 20px;
+                font-size: 17px;
+                font-weight: 700;
+                box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+                transition: all 0.3s ease;
+                width: 100%;
+            `;
+            submitBtn.onmouseover = () => {
+                submitBtn.style.transform = 'translateY(-2px)';
+                submitBtn.style.boxShadow = '0 8px 20px rgba(102,126,234,0.5)';
+            };
+            submitBtn.onmouseout = () => {
+                submitBtn.style.transform = 'translateY(0)';
+                submitBtn.style.boxShadow = '0 5px 15px rgba(102,126,234,0.4)';
+            };
+            submitBtn.onclick = () => submitQuestion(index);
+            
+            questionDiv.appendChild(submitBtn);
+            questionsDiv.appendChild(questionDiv);
+        });
+        
+        // Функция за предаване на отделна задача
+        function submitQuestion(qIndex) {
+            const questionDiv = document.querySelector(`[data-question="${qIndex}"]`);
+            const question = questions[qIndex];
+            const submitBtn = questionDiv.querySelector('.submit-question-btn');
+            
+            // Събиране на отговорите
+            let userAnswers = {};
+            let isCorrect = false;
+            let correctAnswer = '';
+            let userAnswer = '';
+            
+            if (question.type === 'coefficients') {
+                const a = questionDiv.querySelector(`input[name="q${qIndex}_a"]`).value;
+                const b = questionDiv.querySelector(`input[name="q${qIndex}_b"]`).value;
+                const c = questionDiv.querySelector(`input[name="q${qIndex}_c"]`).value;
+                
+                const aVal = evaluateExpression(a);
+                const bVal = evaluateExpression(b);
+                const cVal = evaluateExpression(c);
+                
+                userAnswer = `a=${a}, b=${b}, c=${c}`;
+                correctAnswer = `a=${question.equation.a}, b=${question.equation.b}, c=${question.equation.c}`;
+                
+                if (aVal !== null && bVal !== null && cVal !== null) {
+                    isCorrect = Math.abs(aVal - question.equation.a) < 0.01 && 
+                               Math.abs(bVal - question.equation.b) < 0.01 && 
+                               Math.abs(cVal - question.equation.c) < 0.01;
+                }
+            } else if (question.type === 'discriminant') {
+                const d = questionDiv.querySelector(`input[name="q${qIndex}_d"]`).value;
+                const dVal = evaluateExpression(d);
+                
+                userAnswer = `D=${d}`;
+                
+                if (dVal !== null) {
+                    const result = isDiscriminantCorrect(dVal, question.equation);
+                    isCorrect = result.isCorrect;
+                    correctAnswer = result.message;
+                } else {
+                    correctAnswer = `D=${calculateDiscriminant(question.equation)}`;
+                }
+            } else if (question.type === 'roots_count') {
+                const count = questionDiv.querySelector(`input[name="q${qIndex}_count"]`).value;
+                const countVal = evaluateExpression(count);
+                const D = calculateDiscriminant(question.equation);
+                const correctCount = D < 0 ? 0 : (D === 0 ? 1 : 2);
+                
+                userAnswer = `Брой корени: ${count}`;
+                correctAnswer = `Брой корени: ${correctCount}`;
+                
+                if (countVal !== null) {
+                    isCorrect = Math.abs(countVal - correctCount) < 0.01;
+                }
+            } else if (question.type === 'solve' || question.type === 'incomplete') {
+                const x1 = questionDiv.querySelector(`input[name="q${qIndex}_x1"]`).value;
+                const x2 = questionDiv.querySelector(`input[name="q${qIndex}_x2"]`).value;
+                const noSolution = questionDiv.querySelector(`input[name="q${qIndex}_no_solution"]`).checked;
+                
+                const x1Val = evaluateExpression(x1);
+                const x2Val = evaluateExpression(x2);
+                const correctRoots = solveEquation(question.equation);
+                
+                if (noSolution) {
+                    userAnswer = 'Няма реални корени';
+                } else {
+                    userAnswer = x1 ? `x₁=${x1}` : '';
+                    if (x2) userAnswer += (userAnswer ? ', ' : '') + `x₂=${x2}`;
+                    if (!userAnswer) userAnswer = '(празно)';
+                }
+                
+                if (correctRoots.length === 0) {
+                    correctAnswer = 'Няма реални корени';
+                    isCorrect = noSolution || (!x1 && !x2);
+                } else if (correctRoots.length === 1) {
+                    correctAnswer = `x=${formatRootWithSqrt(correctRoots[0], question.equation)}`;
+                    if (x1Val !== null && !noSolution) {
+                        isCorrect = Math.abs(x1Val - correctRoots[0]) < 0.01;
+                    }
+                } else {
+                    const root1Display = formatRootWithSqrt(correctRoots[0], question.equation);
+                    const root2Display = formatRootWithSqrt(correctRoots[1], question.equation);
+                    correctAnswer = `x₁=${root1Display}, x₂=${root2Display}`;
+                    
+                    if (x1Val !== null && x2Val !== null && !noSolution) {
+                        isCorrect = Math.abs(x1Val - correctRoots[0]) < 0.01 && 
+                                   Math.abs(x2Val - correctRoots[1]) < 0.01;
+                    }
+                }
+            }
+            
+            // Показване на резултата
+            showQuestionResult(questionDiv, isCorrect, userAnswer, correctAnswer);
+            
+            // Деактивиране на бутона
+            submitBtn.disabled = true;
+            submitBtn.style.background = '#9e9e9e';
+            submitBtn.textContent = '✓ Предадена';
+            
+            // Деактивиране на полетата
+            const inputs = questionDiv.querySelectorAll('input');
+            inputs.forEach(inp => inp.disabled = true);
+            
+            // Отбелязване като завършена и отключване на следващата
+            if (!questionDiv.dataset.completed) {
+                questionDiv.dataset.completed = 'true';
+                completedQuestions++;
+                unlockNextQuestion(qIndex);
+                updateProgress();
+                
+                // Ако всички задачи са завършени, показваме финален бутон
+                if (completedQuestions === questions.length) {
+                    showFinalSubmitButton();
+                }
+            }
+        }
+        
+        // Показване на финален бутон за предаване
+        function showFinalSubmitButton() {
+            const submitBtn = document.getElementById('finalSubmitBtn');
+            if (!submitBtn) {
+                console.error('Submit button not found!');
+                return;
+            }
+            
+            console.log('Showing final submit button...');
+            submitBtn.style.display = 'block';
+            submitBtn.style.animation = 'bounceIn 0.8s';
+            submitBtn.disabled = false; // Уверяваме се че е активен
+            
+            //Scrollва до бутона след малко забавяне
+            setTimeout(() => {
+                submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 200);
+            
+            showNotification('🎉 Всички задачи са предадени! Натиснете "Предай теста" за финализиране.');
+        }
+        
+        // Помощна функция за форматиране на корен
+        function formatRoot(value) {
+            // Опитва се да представи корена в по-четим вид
+            if (Math.abs(value - Math.round(value)) < 0.01) {
+                return Math.round(value).toString();
+            }
+            return value.toFixed(4).replace(/\.?0+$/, '');
+        }
+        
+        // Функция за форматиране на корен с квадратен корен (ако е възможно)
+        function formatRootWithSqrt(value, equation) {
+            const { a, b, c } = equation;
+            const D = calculateDiscriminant(equation);
+            
+            // Проверка дали е цяло число
+            if (Math.abs(value - Math.round(value)) < 0.01) {
+                return Math.round(value).toString();
+            }
+            
+            // Проверка дали може да се изразi като (p + q√r)/s или (p - q√r)/s
+            // Използваме формулата x = (-b ± √D) / (2a)
+            
+            if (D > 0) {
+                // Опитваме се да опростим √D
+                let sqrtD = Math.sqrt(D);
+                
+                // Проверка дали D е перфектен квадрат
+                if (Math.abs(sqrtD - Math.round(sqrtD)) < 0.01) {
+                    // D е перфектен квадрат
+                    sqrtD = Math.round(sqrtD);
+                    const numerator1 = -b + sqrtD;
+                    const numerator2 = -b - sqrtD;
+                    const denominator = 2 * a;
+                    
+                    // Опростяваме дробта
+                    const gcd1 = findGCD(Math.abs(numerator1), Math.abs(denominator));
+                    const gcd2 = findGCD(Math.abs(numerator2), Math.abs(denominator));
+                    
+                    if (Math.abs(value - numerator1/denominator) < 0.01) {
+                        if (gcd1 === Math.abs(denominator)) {
+                            return (numerator1/denominator).toString();
+                        }
+                        return `(${numerator1}/${denominator})`;
+                    } else if (Math.abs(value - numerator2/denominator) < 0.01) {
+                        if (gcd2 === Math.abs(denominator)) {
+                            return (numerator2/denominator).toString();
+                        }
+                        return `(${numerator2}/${denominator})`;
+                    }
+                } else {
+                    // D не е перфектен квадрат - опитваме се да намерим опростена форма
+                    // Търсим най-голямото r такова че D = r² * k, където k е без квадратни делители
+                    let k = D;
+                    let r = 1;
+                    
+                    for (let i = 2; i * i <= D; i++) {
+                        while (k % (i * i) === 0) {
+                            k = k / (i * i);
+                            r = r * i;
+                        }
+                    }
+                    
+                    // Сега D = r² * k, така че √D = r√k
+                    const denominator = 2 * a;
+                    
+                    // x₁ = (-b + r√k) / (2a)
+                    // x₂ = (-b - r√k) / (2a)
+                    
+                    const checkValue1 = (-b + r * Math.sqrt(k)) / denominator;
+                    const checkValue2 = (-b - r * Math.sqrt(k)) / denominator;
+                    
+                    // Опростяваме дробта ако е възможно
+                    const gcdNumerator = findGCD(Math.abs(b), r);
+                    const gcdAll = findGCD(gcdNumerator, Math.abs(denominator));
+                    
+                    if (Math.abs(value - checkValue1) < 0.01) {
+                        // Това е (-b + r√k) / (2a)
+                        if (gcdAll > 1) {
+                            const simplifiedB = -b / gcdAll;
+                            const simplifiedR = r / gcdAll;
+                            const simplifiedDenom = denominator / gcdAll;
+                            
+                            if (simplifiedDenom === 1) {
+                                if (simplifiedR === 1) {
+                                    return `${simplifiedB}+√${k}`;
+                                }
+                                return simplifiedB === 0 ? `${simplifiedR}√${k}` : `${simplifiedB}+${simplifiedR}√${k}`;
+                            }
+                            
+                            if (simplifiedR === 1) {
+                                return `(${simplifiedB}+√${k})/${simplifiedDenom}`;
+                            }
+                            return `(${simplifiedB}+${simplifiedR}√${k})/${simplifiedDenom}`;
+                        }
+                        
+                        if (denominator === 1) {
+                            return r === 1 ? `${-b}+√${k}` : `${-b}+${r}√${k}`;
+                        }
+                        return r === 1 ? `(${-b}+√${k})/${denominator}` : `(${-b}+${r}√${k})/${denominator}`;
+                    } else if (Math.abs(value - checkValue2) < 0.01) {
+                        // Това е (-b - r√k) / (2a)
+                        if (gcdAll > 1) {
+                            const simplifiedB = -b / gcdAll;
+                            const simplifiedR = r / gcdAll;
+                            const simplifiedDenom = denominator / gcdAll;
+                            
+                            if (simplifiedDenom === 1) {
+                                if (simplifiedR === 1) {
+                                    return `${simplifiedB}-√${k}`;
+                                }
+                                return simplifiedB === 0 ? `-${simplifiedR}√${k}` : `${simplifiedB}-${simplifiedR}√${k}`;
+                            }
+                            
+                            if (simplifiedR === 1) {
+                                return `(${simplifiedB}-√${k})/${simplifiedDenom}`;
+                            }
+                            return `(${simplifiedB}-${simplifiedR}√${k})/${simplifiedDenom}`;
+                        }
+                        
+                        if (denominator === 1) {
+                            return r === 1 ? `${-b}-√${k}` : `${-b}-${r}√${k}`;
+                        }
+                        return r === 1 ? `(${-b}-√${k})/${denominator}` : `(${-b}-${r}√${k})/${denominator}`;
+                    }
+                }
+            }
+            
+            // Ако не можем да форматираме със √, връщаме десетична стойност
+            return formatRoot(value);
+        }
+        
+        // Функция за намиране на най-голям общ делител
+        function findGCD(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                const temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+        
+        // Показване на резултат за задача
+        function showQuestionResult(questionDiv, isCorrect, userAnswer, correctAnswer) {
+            let resultDiv = questionDiv.querySelector('.question-result');
+            
+            if (!resultDiv) {
+                resultDiv = document.createElement('div');
+                resultDiv.className = 'question-result';
+                questionDiv.appendChild(resultDiv);
+            }
+            
+            const bgColor = isCorrect ? 
+                'linear-gradient(145deg, #e8f5e9 0%, #c8e6c9 100%)' : 
+                'linear-gradient(145deg, #ffebee 0%, #ffcdd2 100%)';
+            const borderColor = isCorrect ? '#4caf50' : '#f44336';
+            const icon = isCorrect ? '✅' : '❌';
+            const title = isCorrect ? 'ВЯРНО!' : 'ГРЕШНО!';
+            
+            resultDiv.style.cssText = `
+                background: ${bgColor};
+                padding: 15px;
+                border-radius: 10px;
+                margin-top: 15px;
+                border: 3px solid ${borderColor};
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            `;
+            
+            let html = `
+                <div style="font-size: 20px; font-weight: 800; color: ${borderColor}; margin-bottom: 10px;">
+                    ${icon} ${title}
+                </div>
+            `;
+            
+            if (!isCorrect) {
+                html += `
+                    <div style="margin: 10px 0; padding: 10px; background: white; border-radius: 8px;">
+                        <div style="margin-bottom: 8px;">
+                            <strong style="color: #f44336;">Вашият отговор:</strong>
+                            <div style="padding: 8px; background: #ffebee; border-radius: 5px; margin-top: 5px; font-family: monospace;">
+                                ${userAnswer}
+                            </div>
+                        </div>
+                        <div>
+                            <strong style="color: #4caf50;">Верен отговор:</strong>
+                            <div style="padding: 8px; background: #e8f5e9; border-radius: 5px; margin-top: 5px; font-family: monospace;">
+                                ${correctAnswer}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div style="color: #2e7d32; font-weight: 600;">
+                        Отличен отговор! +${questions[parseInt(questionDiv.dataset.question)].points} точки
+                    </div>
+                `;
+            }
+            
+            resultDiv.innerHTML = html;
+        }
+        
+        // Функция за оценяване на математически израз (преместена по-нагоре за достъп)
+        function evaluateExpression(expr) {
+            if (!expr || expr.trim() === '') return null;
+            try {
+                let cleaned = expr.trim();
+                
+                // Поддръжка на формат (a+b√c)/m или (a-b√c)/m
+                // Примери: (1+√5)/2, (-3+2√7)/4, (5-√13)/6
+                const complexPattern = /\(([+-]?\d+\.?\d*)\s*([+-])\s*(\d+\.?\d*)?√(\d+\.?\d*|\([^)]+\))\)\s*\/\s*(\d+\.?\d*)/;
+                const match = cleaned.match(complexPattern);
+                
+                if (match) {
+                    const a = parseFloat(match[1]);
+                    const sign = match[2];
+                    const b = match[3] ? parseFloat(match[3]) : 1;
+                    const cStr = match[4].replace(/[()]/g, '');
+                    const c = parseFloat(cStr);
+                    const m = parseFloat(match[5]);
+                    
+                    const sqrtC = Math.sqrt(c);
+                    const numerator = sign === '+' ? a + b * sqrtC : a - b * sqrtC;
+                    return numerator / m;
+                }
+                
+                // Простa дроб (a/b)
+                cleaned = cleaned.replace(/\(([+-]?\d+\.?\d*)\s*\/\s*(\d+\.?\d*)\)/g, '($1/$2)');
+                
+                // √ с различни формати
+                // 2√3 -> 2*Math.sqrt(3)
+                cleaned = cleaned.replace(/(\d+\.?\d*)√(\d+\.?\d*)/g, '$1*Math.sqrt($2)');
+                cleaned = cleaned.replace(/(\d+\.?\d*)√\(([^)]+)\)/g, '$1*Math.sqrt($2)');
+                
+                // √(израз) -> Math.sqrt(израз)
+                cleaned = cleaned.replace(/√\(([^)]+)\)/g, 'Math.sqrt($1)');
+                
+                // √число -> Math.sqrt(число)
+                cleaned = cleaned.replace(/√(\d+\.?\d*)/g, 'Math.sqrt($1)');
+                
+                // Знак ± се третира като +
+                cleaned = cleaned.replace(/±/g, '+');
+                
+                // Добавяне на умножение където липсва: 2(3) -> 2*(3)
+                cleaned = cleaned.replace(/(\d)\(/g, '$1*(');
+                
+                // Изчисляване
+                const result = eval(cleaned);
+                return Number.isFinite(result) ? result : null;
+            } catch (e) {
+                // Ако не може да се изчисли, опитва се да е число
+                const num = parseFloat(expr);
+                return isNaN(num) ? null : num;
+            }
+        }
+        
+        // ПРОВЕРКА НА ЗАВЪРШВАНЕ
+        function checkQuestionCompletion() {
+            const allQuestions = document.querySelectorAll('.question');
+            
+            allQuestions.forEach((questionDiv, qIndex) => {
+                if (questionDiv.classList.contains('locked')) return;
+                
+                const inputs = questionDiv.querySelectorAll('input[type="text"]');
+                const question = questions[qIndex];
+                let isComplete = false;
+                
+                if (question.type === 'coefficients') {
+                    isComplete = Array.from(inputs).every(inp => inp.value.trim() !== '');
+                } else if (question.type === 'discriminant' || question.type === 'roots_count') {
+                    isComplete = inputs[0] && inputs[0].value.trim() !== '';
+                } else if (question.type === 'solve' || question.type === 'incomplete') {
+                    // Проверка за чекбокс "няма решение"
+                    const noSolutionCheckbox = questionDiv.querySelector(`input[name="q${qIndex}_no_solution"]`);
+                    
+                    if (noSolutionCheckbox && noSolutionCheckbox.checked) {
+                        // Ако е отметнат чекбокса, задачата е завършена
+                        isComplete = true;
+                    } else {
+                        // Иначе трябва да има поне един корен въведен
+                        const hasAnyValue = Array.from(inputs).some(inp => inp.value.trim() !== '');
+                        
+                        if (!hasAnyValue) {
+                            // Показваме бутон "Готово" само ако няма отметнат чекбокс
+                            let completeBtn = questionDiv.querySelector('.complete-btn');
+                            if (!completeBtn) {
+                                completeBtn = document.createElement('button');
+                                completeBtn.className = 'complete-btn';
+                                completeBtn.type = 'button';
+                                completeBtn.textContent = '✓ Готово с тази задача';
+                                completeBtn.style.cssText = `
+                                    background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+                                    color: white;
+                                    padding: 12px 25px;
+                                    border: none;
+                                    border-radius: 10px;
+                                    cursor: pointer;
+                                    margin-top: 15px;
+                                    font-size: 16px;
+                                    font-weight: 600;
+                                    box-shadow: 0 5px 15px rgba(102,187,106,0.4);
+                                    transition: all 0.3s ease;
+                                `;
+                                completeBtn.onmouseover = () => {
+                                    completeBtn.style.transform = 'translateY(-2px)';
+                                    completeBtn.style.boxShadow = '0 8px 20px rgba(102,187,106,0.5)';
+                                };
+                                completeBtn.onmouseout = () => {
+                                    completeBtn.style.transform = 'translateY(0)';
+                                    completeBtn.style.boxShadow = '0 5px 15px rgba(102,187,106,0.4)';
+                                };
+                                completeBtn.onclick = () => {
+                                    markQuestionComplete(qIndex);
+                                    completeBtn.textContent = '✓ Завършена';
+                                    completeBtn.disabled = true;
+                                    completeBtn.style.background = '#9e9e9e';
+                                };
+                                questionDiv.appendChild(completeBtn);
+                            }
+                            isComplete = false;
+                        } else {
+                            isComplete = true;
+                        }
+                    }
+                }
+                
+                if (isComplete && !questionDiv.dataset.completed) {
+                    markQuestionComplete(qIndex);
+                }
+            });
+            
+            updateProgress();
+        }
+        
+        function markQuestionComplete(qIndex) {
+            const questionDiv = document.querySelector(`[data-question="${qIndex}"]`);
+            if (!questionDiv.dataset.completed) {
+                questionDiv.dataset.completed = 'true';
+                completedQuestions++;
+                unlockNextQuestion(qIndex);
+                updateProgress();
+            }
+        }
+        
+        function unlockNextQuestion(currentQ) {
+            const nextQ = currentQ + 1;
+            const nextQuestion = document.querySelector(`[data-question="${nextQ}"]`);
+            if (nextQuestion && nextQuestion.classList.contains('locked')) {
+                nextQuestion.classList.remove('locked');
+                nextQuestion.classList.add('unlocked');
+                setTimeout(() => {
+                    nextQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+                showNotification(`🎉 Задача ${nextQ + 1} е отключена!`);
+            }
+        }
+        
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 25px;
+                right: 25px;
+                background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+                color: white;
+                padding: 18px 30px;
+                border-radius: 12px;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+                z-index: 10000;
+                font-weight: 700;
+                font-size: 16px;
+                animation: slideInRight 0.5s ease-out;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.5s ease-out';
+                setTimeout(() => notification.remove(), 500);
+            }, 2500);
+        }
+        
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        function updateProgress() {
+            const total = questions.length;
+            const percent = Math.round((completedQuestions / total) * 100);
+            document.getElementById('progressText').textContent = `${completedQuestions} / ${total} задачи`;
+            document.getElementById('progressFill').style.width = `${percent}%`;
+            document.getElementById('progressFill').textContent = `${percent}%`;
+        }
+        
+        // ПРЕДАВАНЕ НА ТЕСТА
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const studentName = document.getElementById('studentName').value.trim();
+            if (!studentName) {
+                alert('Моля, въведете вашето име!');
+                return;
+            }
+            
+            // Проверка дали всички задачи са предадени
+            if (completedQuestions < questions.length) {
+                alert(`Моля, предайте всички задачи! (${completedQuestions}/${questions.length} предадени)`);
+                return;
+            }
+            
+            clearInterval(timerInterval);
+            const elapsedMinutes = (Date.now() - startTime) / 60000;
+            
+            let totalScore = 0;
+            let correctAnswers = 0;
+            let detailedResults = [];
+            
+            // Събиране на резултатите от всяка задача
+            questions.forEach((q, index) => {
+                const questionDiv = document.querySelector(`[data-question="${index}"]`);
+                const resultDiv = questionDiv.querySelector('.question-result');
+                
+                // Проверяваме дали задачата е вярна от резултата
+                if (resultDiv && resultDiv.textContent.includes('ВЯРНО')) {
+                    totalScore += q.points;
+                    correctAnswers++;
+                    detailedResults.push({
+                        question: index + 1,
+                        isCorrect: true,
+                        points: q.points
+                    });
+                } else {
+                    detailedResults.push({
+                        question: index + 1,
+                        isCorrect: false,
+                        points: 0
+                    });
+                }
+            });
+            
+            // БОНУС ТОЧКИ ПРЕМАХНАТИ
+            let timeBonus = 0;
+            let bonusReason = '';
+            
+            const finalScore = totalScore;
+            const teacherCode = generateTeacherCode(studentName, finalScore, correctAnswers);
+            displayFinalResults(studentName, totalScore, timeBonus, finalScore, correctAnswers, elapsedMinutes, teacherCode, bonusReason, detailedResults);
+        });
+        
+        function generateTeacherCode(name, score, correct) {
+            const nameHash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            // Кодиране на името в base64 за да го съхраним
+            const nameEncoded = btoa(encodeURIComponent(name));
+            return `${String(score).padStart(3, '0')}-${String(correct).padStart(2, '0')}-${nameEncoded}`;
+        }
+        
+        function displayFinalResults(name, baseScore, bonus, finalScore, correct, time, code, bonusReason, detailedResults) {
+            const minutes = Math.floor(time);
+            const seconds = Math.floor((time - minutes) * 60);
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div style="background: linear-gradient(145deg, #e8f5e9 0%, #c8e6c9 100%); padding: 30px; border-radius: 20px; margin-top: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <h2 style="color: #2e7d32; text-align: center; margin-bottom: 20px; font-size: 32px;">🎉 Резултати от теста</h2>
+                    <p style="text-align: center; font-size: 18px; margin-bottom: 20px;"><strong>Ученик:</strong> ${name}</p>
+                    <div style="font-size: 56px; font-weight: 800; text-align: center; margin: 25px 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">${finalScore} / 100</div>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 15px; margin-top: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee;">
+                            <span>Верни отговори:</span>
+                            <strong style="color: #667eea;">${correct} / 10</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee;">
+                            <span>Общо точки:</span>
+                            <strong style="color: #667eea;">${baseScore} / 100</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 12px;">
+                            <span>Време за решаване:</span>
+                            <strong>${minutes} мин ${seconds} сек</strong>
+                        </div>
+                    </div>
+                    
+                    <div style="background: linear-gradient(145deg, #fff3cd 0%, #ffe082 100%); padding: 20px; border-radius: 15px; margin-top: 20px; border: 3px solid #ffc107; box-shadow: 0 5px 15px rgba(255,193,7,0.3);">
+                        <strong style="color: #856404; font-size: 18px;">🔐 Код за учителя:</strong>
+                        <div style="font-family: 'Courier New', monospace; font-size: 32px; font-weight: 800; color: #d32f2f; text-align: center; margin: 15px 0; letter-spacing: 3px; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">${code}</div>
+                        <p style="font-size: 13px; color: #856404; text-align: center;">Дайте този код на вашия учител за проверка</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('testForm').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
